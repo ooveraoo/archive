@@ -7,44 +7,101 @@
 <title>我的网页工具箱</title>
 <style>
 body {
-  font-family: Arial, sans-serif;
+  font-family: -apple-system, Arial, sans-serif;
   background: #f5f6fa;
-  padding: 30px 20px;
   color: #333;
+  padding: 30px 20px;
 }
 .container {
-  max-width: 650px;
+  max-width: 700px;
   margin: auto;
 }
 h1 { text-align: center; }
+.subtitle {
+  text-align: center;
+  color: #888;
+}
 .item {
   background: white;
-  padding: 18px;
-  margin: 14px 0;
+  padding: 20px;
+  margin: 15px 0;
   border-radius: 12px;
   box-shadow: 0 2px 8px #ddd;
 }
-a {
+.item a {
   color: #4f46e5;
   text-decoration: none;
   font-weight: bold;
+}
+.status {
+  color: #888;
+  text-align: center;
+  font-size: 14px;
 }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>我的网页工具箱</h1>
-  <p>欢迎访问我的网页作品。</p>
-
-  <div class="item">
-    <h3>测试网页 1</h3>
-    <a href="test.html">打开网页</a>
-  </div>
-
-  <div class="item">
-    <h3>测试网页 2</h3>
-    <a href="test1.html">打开网页</a>
-  </div>
+  <p class="subtitle">我的 HTML 网页作品集</p>
+  <p id="status" class="status">正在读取网页列表...</p>
+  <div id="list"></div>
 </div>
+
+<script>
+async function loadPages() {
+  const list = document.getElementById("list");
+  const status = document.getElementById("status");
+
+  try {
+    const response = await fetch(
+      "https://api.github.com/repos/ooveraoo/archive/contents?ref=main"
+    );
+
+    if (!response.ok) {
+      throw new Error("无法读取仓库文件");
+    }
+
+    const files = await response.json();
+
+    const pages = files
+      .filter(file =>
+        file.type === "file" &&
+        file.name.toLowerCase().endsWith(".html") &&
+        file.name.toLowerCase() !== "index.html"
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    list.replaceChildren();
+
+    if (pages.length === 0) {
+      status.textContent = "暂时还没有其他 HTML 网页";
+      return;
+    }
+
+    pages.forEach(file => {
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const title = document.createElement("h3");
+      title.textContent = file.name.replace(/\.html$/i, "");
+
+      const link = document.createElement("a");
+      link.href = "./" + encodeURIComponent(file.name);
+      link.textContent = "打开网页 →";
+
+      item.append(title, link);
+      list.appendChild(item);
+    });
+
+    status.textContent = "目前共有 " + pages.length + " 个网页";
+
+  } catch (error) {
+    status.textContent = "读取失败，请稍后刷新重试";
+  }
+}
+
+loadPages();
+</script>
 </body>
 </html>
